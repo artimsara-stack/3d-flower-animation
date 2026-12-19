@@ -3,78 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maison des Fleurs</title>
+<title>ÉTERNEL — Luxury Flowers</title>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 
 body{
     overflow:hidden;
-    background:#080b0c;
+    background:#100c10;
     font-family:Georgia,serif;
 }
 
 canvas{display:block}
 
-.overlay{
+.ui{
     position:fixed;
     inset:0;
     pointer-events:none;
     display:flex;
-    flex-direction:column;
     align-items:center;
+    flex-direction:column;
 }
 
-.title{
-    margin-top:7vh;
-    color:#f4dfc5;
-    font-size:clamp(23px,4vw,46px);
-    letter-spacing:9px;
-    text-align:center;
-    text-shadow:0 0 35px #e6b88b;
-    animation:fade 3s ease forwards;
+.brand{
+    margin-top:6vh;
+    color:#ead7c5;
+    font-size:clamp(25px,4vw,43px);
+    letter-spacing:12px;
+    text-shadow:0 2px 30px #d89a9a55;
+    opacity:0;
+    animation:fade 2.5s 1s forwards;
 }
 
-.subtitle{
-    margin-top:13px;
-    color:#bda991;
-    font-size:10px;
+.tagline{
+    margin-top:12px;
+    color:#bba49c;
+    font-size:9px;
     letter-spacing:6px;
-    animation:fade 4s ease forwards;
+    opacity:0;
+    animation:fade 2.5s 2s forwards;
 }
 
 .bottom{
     position:fixed;
-    bottom:7%;
-    color:#d8c3a8;
-    font-size:10px;
+    bottom:5%;
+    color:#c8b09c;
+    font-size:9px;
     letter-spacing:5px;
-    opacity:.8;
+    opacity:.7;
 }
 
-button{
+#replay{
     position:fixed;
-    bottom:12%;
-    left:50%;
-    transform:translateX(-50%);
-    padding:13px 35px;
-    background:rgba(10,10,10,.35);
-    border:1px solid #c7a77e;
-    color:#f0d7b8;
+    bottom:10%;
+    pointer-events:auto;
+    padding:12px 30px;
+    background:transparent;
+    border:1px solid #ad8a73;
+    color:#ead7c5;
     letter-spacing:4px;
+    font-size:10px;
     cursor:pointer;
     transition:.4s;
 }
 
-button:hover{
-    background:#c7a77e;
-    color:#16100b;
-    box-shadow:0 0 30px #d8b58c;
+#replay:hover{
+    background:#ad8a73;
+    color:#171014;
+    box-shadow:0 0 25px #ad8a7380;
 }
 
 @keyframes fade{
-    from{opacity:0;transform:translateY(15px)}
-    to{opacity:1;transform:translateY(0)}
+    to{opacity:1}
 }
 </style>
 
@@ -90,13 +90,13 @@ button:hover{
 
 <body>
 
-<div class="overlay">
-    <div class="title">MAISON DES FLEURS</div>
-    <div class="subtitle">A BOUQUET MADE WITH LOVE</div>
+<div class="ui">
+    <div class="brand">ÉTERNEL</div>
+    <div class="tagline">FLOWERS ARE THE POETRY OF EARTH</div>
 </div>
 
 <button id="replay">REPLAY</button>
-<div class="bottom">THE BEAUTY OF NATURE</div>
+<div class="bottom">HANDCRAFTED WITH LOVE</div>
 
 <script type="module">
 
@@ -105,17 +105,25 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 
+
+// --------------------------------------------------
+// SCENE
+// --------------------------------------------------
+
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0x080b0e);
-scene.fog = new THREE.FogExp2(0x080b0e,0.025);
+scene.background = new THREE.Color(0x100c12);
+scene.fog = new THREE.FogExp2(0x100c12,0.027);
 
 const camera = new THREE.PerspectiveCamera(
-38,innerWidth/innerHeight,0.1,100
+35,
+innerWidth/innerHeight,
+0.1,
+100
 );
 
-camera.position.set(0,3.3,10);
-camera.lookAt(0,2.5,0);
+camera.position.set(0,3.25,11);
+camera.lookAt(0,2.65,0);
 
 const renderer = new THREE.WebGLRenderer({
 antialias:true,
@@ -128,531 +136,685 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.25;
+renderer.toneMappingExposure=1.2;
 
 document.body.appendChild(renderer.domElement);
 
-// POST PROCESSING
 
-const composer=new EffectComposer(renderer);
+// --------------------------------------------------
+// POST PROCESSING
+// --------------------------------------------------
+
+const composer = new EffectComposer(renderer);
+
 composer.addPass(new RenderPass(scene,camera));
 
-const bloom=new UnrealBloomPass(
+const bloom = new UnrealBloomPass(
 new THREE.Vector2(innerWidth,innerHeight),
-0.65,0.55,0.2
+0.48,
+0.55,
+0.22
 );
 
 composer.addPass(bloom);
 
-// LIGHTS
+
+// --------------------------------------------------
+// LIGHTING
+// --------------------------------------------------
 
 scene.add(
-new THREE.HemisphereLight(0xffe8d8,0x202820,1.5)
+new THREE.HemisphereLight(0xffe9df,0x28202a,1.5)
 );
 
-const keyLight=new THREE.DirectionalLight(0xffe1c4,3.5);
-keyLight.position.set(-4,8,6);
-keyLight.castShadow=true;
-keyLight.shadow.mapSize.set(2048,2048);
-scene.add(keyLight);
+const key = new THREE.DirectionalLight(0xffe1d0,3.2);
+key.position.set(-4,8,6);
+key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);
+scene.add(key);
 
-const pinkLight=new THREE.PointLight(0xff749a,45,12);
-pinkLight.position.set(-4,4,2);
-scene.add(pinkLight);
+const rim = new THREE.DirectionalLight(0xff9db5,2.4);
+rim.position.set(4,5,-5);
+scene.add(rim);
 
-const goldLight=new THREE.PointLight(0xffc78d,40,12);
-goldLight.position.set(4,5,-3);
-scene.add(goldLight);
+const front = new THREE.PointLight(0xffd2c4,28,12);
+front.position.set(0,4,6);
+scene.add(front);
 
-const frontLight=new THREE.PointLight(0xffffff,18,10);
-frontLight.position.set(0,3,6);
-scene.add(frontLight);
+const gold = new THREE.PointLight(0xe8ad75,22,10);
+gold.position.set(-4,2,2);
+scene.add(gold);
 
-// FLOOR
 
-const floor=new THREE.Mesh(
+// --------------------------------------------------
+// FLOOR AND BACKGROUND
+// --------------------------------------------------
+
+const floor = new THREE.Mesh(
 new THREE.CircleGeometry(30,100),
 new THREE.MeshStandardMaterial({
-color:0x171716,
+color:0x211b20,
 roughness:0.8
 })
 );
 
 floor.rotation.x=-Math.PI/2;
-floor.position.y=-0.05;
+floor.position.y=-0.08;
 floor.receiveShadow=true;
 scene.add(floor);
 
-// PEDESTAL
 
-const pedestal=new THREE.Mesh(
-new THREE.CylinderGeometry(1.1,1.2,0.22,80),
-new THREE.MeshPhysicalMaterial({
-color:0x24201d,
-roughness:0.3,
-metalness:0.35
+// Soft background halo
+
+const halo = new THREE.Mesh(
+new THREE.PlaneGeometry(9,9),
+new THREE.MeshBasicMaterial({
+color:0x38202c,
+transparent:true,
+opacity:0.23,
+depthWrite:false
 })
 );
 
-pedestal.position.y=0.08;
-pedestal.castShadow=true;
-scene.add(pedestal);
+halo.position.set(0,3,-3);
+scene.add(halo);
 
-// MAIN BOUQUET GROUP
 
-const bouquet=new THREE.Group();
-bouquet.position.y=0.2;
+// --------------------------------------------------
+// BOUQUET
+// --------------------------------------------------
+
+const bouquet = new THREE.Group();
 scene.add(bouquet);
 
-// MATERIALS
 
-const stemMaterial=new THREE.MeshStandardMaterial({
-color:0x315e38,
-roughness:0.65
+// --------------------------------------------------
+// MATERIALS
+// --------------------------------------------------
+
+const green = new THREE.MeshStandardMaterial({
+color:0x315b3a,
+roughness:0.48
 });
 
-const leafMaterial=new THREE.MeshPhysicalMaterial({
-color:0x386b42,
-roughness:0.38,
-clearcoat:0.6,
+const leafMaterial = new THREE.MeshPhysicalMaterial({
+color:0x416c45,
+roughness:0.4,
+clearcoat:0.7,
 side:THREE.DoubleSide
 });
 
-// STEMS
 
-const stems=[];
-
-function makeStem(start,end){
-
-const curve=new THREE.CatmullRomCurve3([
-new THREE.Vector3(...start),
-new THREE.Vector3(
-(start[0]+end[0])/2+0.05,
-(start[1]+end[1])/2,
-(start[2]+end[2])/2
-),
-new THREE.Vector3(...end)
-]);
-
-const mesh=new THREE.Mesh(
-new THREE.TubeGeometry(curve,35,0.035,10,false),
-stemMaterial
-);
-
-mesh.castShadow=true;
-bouquet.add(mesh);
-
-stems.push(mesh);
-
-return mesh;
-}
-
-// LEAVES
-
-function makeLeaf(position,rotation,size=1){
-
-const shape=new THREE.Shape();
-
-shape.moveTo(0,0);
-shape.quadraticCurveTo(
-0.35*size,0.65*size,
-0.85*size,0.75*size
-);
-
-shape.quadraticCurveTo(
-0.58*size,0.15*size,
-0,0
-);
-
-const geo=new THREE.ShapeGeometry(shape,32);
-
-const leaf=new THREE.Mesh(geo,leafMaterial);
-
-leaf.position.set(...position);
-leaf.rotation.set(...rotation);
-leaf.castShadow=true;
-
-bouquet.add(leaf);
-
-return leaf;
-}
-
+// --------------------------------------------------
 // FLOWER PETAL GEOMETRY
+// --------------------------------------------------
 
-function createPetalGeometry(){
+function makePetalGeometry(){
 
-const positions=[];
+const vertices=[];
 const indices=[];
+const uvs=[];
 
-const rows=28;
+const rows=32;
 const cols=20;
 
 for(let i=0;i<=rows;i++){
 
-const t=i/rows;
-const width=Math.pow(Math.sin(Math.PI*t),0.7)*0.48;
+    const t=i/rows;
 
-for(let j=0;j<=cols;j++){
+    const width =
+    Math.pow(Math.sin(Math.PI*t),0.72)*0.47;
 
-const v=j/cols*2-1;
+    for(let j=0;j<=cols;j++){
 
-const x=v*width;
-const y=t*0.95;
+        const v=j/cols*2-1;
 
-const z=
-0.12*Math.sin(Math.PI*t)
-+0.10*t*t
-+0.08*v*v
-+0.035*Math.cos(v*Math.PI);
+        const x=v*width;
+        const y=t;
 
-positions.push(x,y,z);
-}
+        const cup =
+        0.12*Math.sin(Math.PI*t)
+        +0.09*t*t
+        +0.075*v*v;
+
+        const wave =
+        0.018*Math.cos(v*Math.PI*5)*Math.sin(Math.PI*t);
+
+        vertices.push(x,y,cup+wave);
+        uvs.push(j/cols,t);
+
+    }
 }
 
 for(let i=0;i<rows;i++){
-for(let j=0;j<cols;j++){
+    for(let j=0;j<cols;j++){
 
-const a=i*(cols+1)+j;
-const b=a+cols+1;
+        const a=i*(cols+1)+j;
+        const b=a+cols+1;
 
-indices.push(a,b,a+1,b,b+1,a+1);
-}
+        indices.push(a,b,a+1);
+        indices.push(a+1,b,b+1);
+
+    }
 }
 
 const geo=new THREE.BufferGeometry();
 
 geo.setAttribute(
 'position',
-new THREE.Float32BufferAttribute(positions,3)
+new THREE.Float32BufferAttribute(vertices,3)
+);
+
+geo.setAttribute(
+'uv',
+new THREE.Float32BufferAttribute(uvs,2)
 );
 
 geo.setIndex(indices);
 geo.computeVertexNormals();
 
 return geo;
+
 }
 
-const petalGeometry=createPetalGeometry();
+const petalGeometry=makePetalGeometry();
 
+
+// --------------------------------------------------
+// FLOWER MATERIALS
+// --------------------------------------------------
+
+function petalMaterial(color){
+
+return new THREE.MeshPhysicalMaterial({
+color,
+roughness:0.28,
+metalness:0,
+clearcoat:1,
+clearcoatRoughness:0.2,
+side:THREE.DoubleSide
+});
+
+}
+
+
+// --------------------------------------------------
 // FLOWER CREATION
+// --------------------------------------------------
 
 const flowers=[];
-const flowerColors=[
-0x9f1239,
-0xc51d4e,
-0xe96a89,
-0xf0c7c7,
-0xffe3d6,
-0xb82e51
-];
 
-function makeFlower(position,size,colorIndex){
+function createFlower(x,y,z,color,size,seed){
 
 const group=new THREE.Group();
 
-group.position.set(...position);
-group.scale.setScalar(0.001);
-
+group.position.set(x,y,z);
 bouquet.add(group);
 
-const color=flowerColors[colorIndex];
+const random=(n)=>{
 
-const petalMaterial=new THREE.MeshPhysicalMaterial({
-color,
-roughness:0.29,
-clearcoat:0.9,
-clearcoatRoughness:0.18,
-side:THREE.DoubleSide
+const v=Math.sin(n*127.1+seed*311.7)*43758.5453;
+return v-Math.floor(v);
+
+};
+
+const layers=[
+{count:9,radius:0.13,length:1,tilt:-0.18},
+{count:8,radius:0.085,length:0.78,tilt:-0.45},
+{count:6,radius:0.035,length:0.56,tilt:-0.85}
+];
+
+layers.forEach((layer,layerIndex)=>{
+
+for(let i=0;i<layer.count;i++){
+
+    const angle=
+    i/layer.count*Math.PI*2
+    +layerIndex*0.36
+    +random(i+layerIndex*20)*0.15;
+
+    const material=petalMaterial(color);
+
+    const petal=new THREE.Mesh(
+        petalGeometry,
+        material
+    );
+
+    petal.rotation.z=-angle;
+    petal.rotation.x=layer.tilt;
+
+    petal.position.set(
+        Math.sin(angle)*layer.radius,
+        Math.cos(angle)*layer.radius,
+        layerIndex*0.055
+    );
+
+    const scale=layer.length*(0.9+random(i+40)*0.12);
+
+    petal.scale.set(
+        scale,
+        scale,
+        scale
+    );
+
+    petal.castShadow=true;
+    group.add(petal);
+
+}
+
 });
 
-// OUTER PETALS
 
-for(let i=0;i<9;i++){
+// Flower heart
 
-const petal=new THREE.Mesh(
-petalGeometry,
-petalMaterial
-);
-
-const angle=i*Math.PI*2/9;
-
-petal.position.set(
-Math.sin(angle)*0.20,
-0,
-Math.cos(angle)*0.20
-);
-
-petal.rotation.y=angle;
-petal.rotation.x=-0.42;
-
-petal.scale.set(
-0.82,
-0.9,
-0.82
-);
-
-petal.castShadow=true;
-
-group.add(petal);
-}
-
-// INNER PETALS
-
-for(let i=0;i<7;i++){
-
-const petal=new THREE.Mesh(
-petalGeometry,
-new THREE.MeshPhysicalMaterial({
-color:new THREE.Color(color).multiplyScalar(1.12),
-roughness:0.25,
-clearcoat:1,
-side:THREE.DoubleSide
-})
-);
-
-const angle=i*Math.PI*2/7+0.25;
-
-petal.position.set(
-Math.sin(angle)*0.09,
-0.12,
-Math.cos(angle)*0.09
-);
-
-petal.rotation.y=angle;
-petal.rotation.x=-0.85;
-
-petal.scale.set(0.43,0.65,0.48);
-
-group.add(petal);
-}
-
-// CENTER
-
-const center=new THREE.Mesh(
-new THREE.SphereGeometry(0.105,24,24),
+const heart=new THREE.Mesh(
+new THREE.SphereGeometry(0.12,24,24),
 new THREE.MeshStandardMaterial({
-color:0xe5a33c,
-roughness:0.45,
-emissive:0x7a3500,
-emissiveIntensity:0.25
+color:0xd99a4c,
+roughness:0.55
 })
 );
 
-center.position.y=0.12;
-group.add(center);
+heart.position.z=0.12;
+heart.position.y=0.03;
+group.add(heart);
 
-// SMALL GOLD DETAILS
 
-for(let i=0;i<13;i++){
+// Tiny pollen details
 
-const a=i*Math.PI*2/13;
+for(let i=0;i<18;i++){
 
-const dot=new THREE.Mesh(
-new THREE.SphereGeometry(0.014,10,10),
-new THREE.MeshStandardMaterial({
-color:0xffd36b
-})
-);
+    const a=i*Math.PI*2/18;
 
-dot.position.set(
-Math.cos(a)*0.07,
-0.19,
-Math.sin(a)*0.07
-);
+    const pollen=new THREE.Mesh(
+        new THREE.SphereGeometry(0.014,10,10),
+        new THREE.MeshStandardMaterial({
+            color:0xf1c16a
+        })
+    );
 
-group.add(dot);
+    pollen.position.set(
+        Math.cos(a)*0.09,
+        Math.sin(a)*0.09,
+        0.18
+    );
+
+    group.add(pollen);
+
 }
+
+group.scale.setScalar(0.001);
 
 flowers.push({
 group,
-size,
-delay:flowers.length*0.45
+delay:seed*0.35,
+size
 });
 
 return group;
+
 }
 
-// BOUQUET ARRANGEMENT
 
-const flowerPositions=[
-[-1.05,3.55,0.0],
-[-0.38,4.05,-0.1],
-[0.38,4.12,0],
-[1.05,3.55,0],
-[0,3.55,0.35],
-[-0.65,3.0,0.1],
-[0.65,3.0,0.1],
-[-1.45,2.95,-0.15],
-[1.4,2.95,-0.15],
-[-0.1,2.85,-0.25]
+// --------------------------------------------------
+// FLOWER ARRANGEMENT
+// --------------------------------------------------
+
+const arrangement=[
+
+[-1.15,3.55,-0.2,0xb51f4b,0.82],
+[-0.52,4.05,-0.15,0xd95c83,0.86],
+[0.22,4.12,-0.2,0x9f183e,0.91],
+[0.91,3.75,-0.15,0xe8a4a7,0.82],
+[1.28,3.12,-0.25,0xb9234e,0.78],
+
+[-0.83,2.95,0.1,0xf1d5c6,0.78],
+[-0.12,3.35,0.12,0xc8335e,0.83],
+[0.63,3.03,0.08,0xe4a0ae,0.8],
+
+[-1.48,3.05,-0.3,0xd15b79,0.7],
+[1.48,3.52,-0.3,0xf0d5c9,0.72]
+
 ];
 
-flowerPositions.forEach((p,i)=>{
+arrangement.forEach((f,i)=>{
 
-makeFlower(
-p,
-1,
-i%flowerColors.length
+createFlower(
+f[0],f[1],f[2],
+f[3],f[4],i+1
 );
 
 });
 
-// LEAVES AROUND THE BOUQUET
 
-for(let i=0;i<19;i++){
+// --------------------------------------------------
+// STEMS
+// --------------------------------------------------
 
-const side=i%2===0?1:-1;
+const stemGroup=new THREE.Group();
+bouquet.add(stemGroup);
 
-const y=1.5+(i%7)*0.3;
+arrangement.forEach((f,i)=>{
 
-makeLeaf(
-[
-side*(0.25+(i%4)*0.23),
-y,
--0.2+(i%3)*0.2
-],
-[
-0,
-side*0.2,
-side*0.65
-],
-0.8+(i%3)*0.15
+const start=new THREE.Vector3(f[0],f[1]-0.2,f[2]);
+
+const end=new THREE.Vector3(
+f[0]*0.2,
+0.8,
+0.25
 );
 
-}
+const middle=new THREE.Vector3(
+(f[0]+end.x)*0.55,
+1.9,
+0.12
+);
 
-// WRAPPING PAPER
+const curve=new THREE.CatmullRomCurve3([
+start,
+middle,
+end
+]);
 
-function makeWrapper(side){
+const stem=new THREE.Mesh(
+new THREE.TubeGeometry(curve,36,0.025,8,false),
+green
+);
+
+stem.castShadow=true;
+stemGroup.add(stem);
+
+});
+
+
+// --------------------------------------------------
+// LEAF GEOMETRY
+// --------------------------------------------------
+
+function createLeaf(){
 
 const shape=new THREE.Shape();
 
-shape.moveTo(-0.45,0);
-shape.bezierCurveTo(-0.9,0.8,-1.45,1.6,-1.45,2.8);
-shape.bezierCurveTo(-0.5,2.45,0.5,2.45,1.45,2.8);
-shape.bezierCurveTo(1.35,1.6,0.85,0.8,0.45,0);
-shape.lineTo(-0.45,0);
+shape.moveTo(0,0);
 
-const geo=new THREE.ShapeGeometry(shape,48);
+shape.bezierCurveTo(
+0.18,0.25,
+0.62,0.55,
+0.92,0.6
+);
 
-const material=new THREE.MeshPhysicalMaterial({
-color:side===0?0xe6d5b9:0xc6a98a,
-roughness:0.55,
-metalness:0.05,
-side:THREE.DoubleSide
-});
+shape.bezierCurveTo(
+0.75,0.25,
+0.35,-0.05,
+0,0
+);
 
-const wrapper=new THREE.Mesh(geo,material);
+return new THREE.ShapeGeometry(shape,32);
 
-wrapper.position.set(0,0.5,side*0.13);
-wrapper.rotation.y=side*0.08;
-
-wrapper.scale.set(0,0,0);
-
-wrapper.castShadow=true;
-
-bouquet.add(wrapper);
-
-return wrapper;
 }
 
-const wrapper1=makeWrapper(0);
-const wrapper2=makeWrapper(1);
+const leafGeo=createLeaf();
 
-// FRONT PAPER
+for(let i=0;i<22;i++){
 
-const frontPaper=new THREE.Mesh(
-new THREE.ConeGeometry(1.25,2.2,4,1,true),
-new THREE.MeshPhysicalMaterial({
-color:0xe9d8bd,
-roughness:0.55,
-side:THREE.DoubleSide
-})
+const side=i%2===0?1:-1;
+
+const leaf=new THREE.Mesh(
+leafGeo,
+leafMaterial
 );
 
-frontPaper.position.set(0,1.15,0.25);
-frontPaper.rotation.y=Math.PI/4;
-frontPaper.scale.set(1,1,0.5);
-bouquet.add(frontPaper);
+leaf.position.set(
+side*(0.25+(i%5)*0.17),
+0.8+(i%8)*0.26,
+0.12+(i%3)*0.04
+);
 
-// RIBBON
+leaf.rotation.set(
+0,
+side*0.3,
+side*0.65
+);
 
-const ribbonMaterial=new THREE.MeshStandardMaterial({
-color:0x9b2443,
-roughness:0.3,
-metalness:0.15
+leaf.scale.set(
+0.75+(i%3)*0.12,
+0.75+(i%4)*0.1,
+1
+);
+
+leaf.castShadow=true;
+
+bouquet.add(leaf);
+
+}
+
+
+// --------------------------------------------------
+// LUXURY WRAPPING PAPER
+// --------------------------------------------------
+
+function makePaper(color,offset){
+
+const points=[
+new THREE.Vector3(-0.55,0.85,0.18+offset),
+new THREE.Vector3(-1.28,1.8,0.12+offset),
+new THREE.Vector3(-1.48,2.85,-0.2+offset),
+new THREE.Vector3(-0.6,2.6,-0.12+offset),
+new THREE.Vector3(0,2.42,-0.12+offset),
+new THREE.Vector3(0.65,2.6,-0.12+offset),
+new THREE.Vector3(1.48,2.85,-0.2+offset),
+new THREE.Vector3(1.27,1.8,0.12+offset),
+new THREE.Vector3(0.55,0.85,0.18+offset)
+];
+
+const geometry=new THREE.BufferGeometry();
+
+const vertices=[];
+const indices=[];
+
+const top=new THREE.Vector3(0,2.5,-0.2+offset);
+const bottom=new THREE.Vector3(0,0.85,0.18+offset);
+
+points.forEach((p,i)=>{
+
+vertices.push(p.x,p.y,p.z);
+
 });
 
-const ribbon=new THREE.Mesh(
-new THREE.TorusGeometry(0.35,0.075,16,80),
-ribbonMaterial
+vertices.push(top.x,top.y,top.z);
+vertices.push(bottom.x,bottom.y,bottom.z);
+
+const topIndex=points.length;
+const bottomIndex=points.length+1;
+
+for(let i=0;i<points.length-1;i++){
+
+indices.push(topIndex,i,i+1);
+indices.push(bottomIndex,i+1,i);
+
+}
+
+geometry.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(vertices,3)
 );
 
-ribbon.position.set(0,1.25,0.45);
-ribbon.scale.set(0,0,0);
-bouquet.add(ribbon);
+geometry.setIndex(indices);
+geometry.computeVertexNormals();
 
-// RIBBON BOW
+const material=new THREE.MeshPhysicalMaterial({
+color,
+roughness:0.62,
+metalness:0.03,
+side:THREE.DoubleSide
+});
 
-function makeBowPiece(rotation){
+const mesh=new THREE.Mesh(geometry,material);
 
-const geo=new THREE.SphereGeometry(0.25,24,24);
-
-const mesh=new THREE.Mesh(geo,ribbonMaterial);
-
-mesh.scale.set(1.5,0.65,0.15);
-mesh.position.set(
-Math.cos(rotation)*0.3,
-1.25+Math.sin(rotation)*0.1,
-0.48
-);
-
-mesh.rotation.z=rotation;
-mesh.scale.multiplyScalar(0.001);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
 
 bouquet.add(mesh);
 
 return mesh;
+
 }
 
-const bow1=makeBowPiece(0.4);
-const bow2=makeBowPiece(Math.PI-0.4);
+const paperBack=makePaper(0xcbb69c,-0.18);
+const paperFront=makePaper(0xe9d9c7,0.12);
 
-// DECORATIVE GOLD LINE
 
-const goldLine=new THREE.Mesh(
-new THREE.TorusGeometry(0.39,0.012,8,80),
-new THREE.MeshStandardMaterial({
-color:0xd8b578,
-metalness:0.8,
-roughness:0.25
-})
+// --------------------------------------------------
+// PAPER FOLDS
+// --------------------------------------------------
+
+const foldMaterial=new THREE.MeshStandardMaterial({
+color:0xf1e4d5,
+roughness:0.55,
+side:THREE.DoubleSide
+});
+
+for(let i=0;i<5;i++){
+
+const fold=new THREE.Mesh(
+new THREE.PlaneGeometry(0.28,1.6),
+foldMaterial
 );
 
-goldLine.position.set(0,1.27,0.46);
-goldLine.rotation.x=0;
-goldLine.scale.set(0,0,0);
-bouquet.add(goldLine);
+fold.position.set(
+-0.8+i*0.4,
+1.65,
+0.28
+);
 
-// FLOATING LIGHT PARTICLES
+fold.rotation.z=(i-2)*0.12;
+fold.scale.y=0.9;
 
-const particleCount=150;
+bouquet.add(fold);
+
+}
+
+
+// --------------------------------------------------
+// SATIN RIBBON
+// --------------------------------------------------
+
+const ribbonMaterial=new THREE.MeshPhysicalMaterial({
+color:0x751d3b,
+roughness:0.22,
+metalness:0.1,
+clearcoat:1
+});
+
+const knot=new THREE.Mesh(
+new THREE.SphereGeometry(0.12,24,24),
+ribbonMaterial
+);
+
+knot.position.set(0,1.22,0.58);
+bouquet.add(knot);
+
+
+// Bow loops
+
+function createBowLoop(direction){
+
+const curve=new THREE.CatmullRomCurve3([
+
+new THREE.Vector3(0,0,0),
+new THREE.Vector3(direction*0.22,0.15,0.02),
+new THREE.Vector3(direction*0.48,0.12,0.03),
+new THREE.Vector3(direction*0.4,-0.08,0.03),
+new THREE.Vector3(0,0,0)
+
+]);
+
+const mesh=new THREE.Mesh(
+new THREE.TubeGeometry(curve,50,0.045,12,false),
+ribbonMaterial
+);
+
+mesh.position.set(0,1.22,0.58);
+bouquet.add(mesh);
+
+return mesh;
+
+}
+
+const bowLeft=createBowLoop(-1);
+const bowRight=createBowLoop(1);
+
+
+// Ribbon tails
+
+function createTail(direction){
+
+const curve=new THREE.CatmullRomCurve3([
+
+new THREE.Vector3(0,1.2,0.55),
+new THREE.Vector3(direction*0.12,0.95,0.6),
+new THREE.Vector3(direction*0.27,0.6,0.55),
+new THREE.Vector3(direction*0.18,0.32,0.5)
+
+]);
+
+const mesh=new THREE.Mesh(
+new THREE.TubeGeometry(curve,35,0.035,10,false),
+ribbonMaterial
+);
+
+bouquet.add(mesh);
+
+return mesh;
+
+}
+
+createTail(-1);
+createTail(1);
+
+
+// --------------------------------------------------
+// GOLD DETAILS
+// --------------------------------------------------
+
+const goldMaterial=new THREE.MeshStandardMaterial({
+color:0xd5ae73,
+metalness:0.8,
+roughness:0.24
+});
+
+const goldRing=new THREE.Mesh(
+new THREE.TorusGeometry(0.42,0.012,10,80),
+goldMaterial
+);
+
+goldRing.position.set(0,1.22,0.57);
+bouquet.add(goldRing);
+
+
+// --------------------------------------------------
+// FLOATING PARTICLES
+// --------------------------------------------------
+
+const particleCount=120;
+
 const particlePositions=[];
-const particleInfo=[];
+const particleData=[];
 
 for(let i=0;i<particleCount;i++){
 
 const x=(Math.random()-0.5)*8;
-const y=Math.random()*7;
+const y=Math.random()*6;
 const z=(Math.random()-0.5)*5;
 
 particlePositions.push(x,y,z);
 
-particleInfo.push({
+particleData.push({
 x,y,z,
-speed:0.15+Math.random()*0.4,
+speed:0.12+Math.random()*0.3,
 phase:Math.random()*6.28
 });
+
 }
 
 const particleGeometry=new THREE.BufferGeometry();
@@ -663,10 +825,10 @@ new THREE.Float32BufferAttribute(particlePositions,3)
 );
 
 const particleMaterial=new THREE.PointsMaterial({
-color:0xffd8ad,
-size:0.035,
+color:0xf4d9b7,
+size:0.025,
 transparent:true,
-opacity:0.7,
+opacity:0.65,
 blending:THREE.AdditiveBlending,
 depthWrite:false
 });
@@ -678,81 +840,67 @@ particleMaterial
 
 scene.add(particles);
 
+
+// --------------------------------------------------
 // ANIMATION
+// --------------------------------------------------
 
 let start=performance.now();
 
 function ease(t){
+
 t=Math.max(0,Math.min(1,t));
+
 return t*t*(3-2*t);
+
 }
 
 function animate(now){
 
 requestAnimationFrame(animate);
 
-const t=(now-start)/1000;
+const time=(now-start)/1000;
+
 
 // FLOWERS APPEAR
 
 flowers.forEach((f,i)=>{
 
-const g=ease((t-1-f.delay)/2.5);
+const growth=ease((time-0.7-f.delay)/2.5);
 
-f.group.scale.setScalar(g*f.size);
+f.group.scale.setScalar(growth*f.size);
 
 });
 
-// PAPER APPEARS
 
-const paperGrowth=ease((t-2)/2);
+// LIGHT ANIMATION
 
-wrapper1.scale.setScalar(paperGrowth);
-wrapper2.scale.setScalar(paperGrowth);
+front.intensity=28+Math.sin(now*0.0007)*2;
+gold.intensity=22+Math.sin(now*0.0009)*2;
 
-// RIBBON APPEARS
 
-const ribbonGrowth=ease((t-5)/1.5);
-
-ribbon.scale.setScalar(ribbonGrowth);
-bow1.scale.set(
-1.5*ribbonGrowth,
-0.65*ribbonGrowth,
-0.15*ribbonGrowth
-);
-bow2.scale.set(
-1.5*ribbonGrowth,
-0.65*ribbonGrowth,
-0.15*ribbonGrowth
-);
-goldLine.scale.setScalar(ribbonGrowth);
-
-// GENTLE FLOWER MOVEMENT
+// NATURAL MOVEMENT
 
 flowers.forEach((f,i)=>{
 
 f.group.rotation.z=
-Math.sin(now*0.0007+i)*0.018;
+Math.sin(now*0.0005+i)*0.008;
 
 });
 
-// LIGHT FLICKER
 
-pinkLight.intensity=45+Math.sin(now*0.001)*3;
-goldLight.intensity=40+Math.sin(now*0.0008)*4;
-
-// PARTICLES
+// FLOATING PARTICLES
 
 const attr=particles.geometry.attributes.position;
 
 for(let i=0;i<particleCount;i++){
 
-const p=particleInfo[i];
+const p=particleData[i];
 
 attr.setXYZ(
 i,
-p.x+Math.sin(now*0.0004+p.phase)*0.12,
-(p.y+t*p.speed*0.15)%7,
+p.x+Math.sin(now*0.0003+p.phase)*0.12,
+(p.y+time*p.speed*0.12)%6,
 p.z+Math.cos(now*0.0003+p.phase)*0.1
 );
 
@@ -760,10 +908,11 @@ p.z+Math.cos(now*0.0003+p.phase)*0.1
 
 attr.needsUpdate=true;
 
-// CAMERA MOVEMENT
 
-camera.position.x=Math.sin(now*0.00015)*0.12;
-camera.lookAt(0,2.5,0);
+// CAMERA
+
+camera.position.x=Math.sin(now*0.00012)*0.08;
+camera.lookAt(0,2.65,0);
 
 composer.render();
 
@@ -771,9 +920,12 @@ composer.render();
 
 requestAnimationFrame(animate);
 
-// REPLAY
 
-document.getElementById('replay').onclick=()=>{
+// --------------------------------------------------
+// REPLAY
+// --------------------------------------------------
+
+document.getElementById('replay').addEventListener('click',()=>{
 
 start=performance.now();
 
@@ -781,16 +933,12 @@ flowers.forEach(f=>{
 f.group.scale.setScalar(0.001);
 });
 
-wrapper1.scale.set(0,0,0);
-wrapper2.scale.set(0,0,0);
-ribbon.scale.set(0,0,0);
-bow1.scale.set(0,0,0);
-bow2.scale.set(0,0,0);
-goldLine.scale.set(0,0,0);
+});
 
-};
 
+// --------------------------------------------------
 // RESIZE
+// --------------------------------------------------
 
 window.addEventListener('resize',()=>{
 
@@ -805,5 +953,6 @@ bloom.resolution.set(innerWidth,innerHeight);
 });
 
 </script>
+
 </body>
 </html>
