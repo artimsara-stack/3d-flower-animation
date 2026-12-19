@@ -1,14 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>ETERNAL BLOOM | 3D Experience</title>
+<title>ETERNAL BLOOM — Cinematic Experience</title>
 
 <style>
-
 * {
     margin: 0;
     padding: 0;
@@ -17,7 +15,7 @@
 
 body {
     overflow: hidden;
-    background: #030207;
+    background: #030105;
     font-family: Georgia, serif;
 }
 
@@ -25,36 +23,43 @@ canvas {
     display: block;
 }
 
-.overlay {
+.ui {
     position: fixed;
     inset: 0;
+    z-index: 5;
     pointer-events: none;
-    z-index: 2;
+}
+
+.header {
+    position: absolute;
+    top: 7%;
+    width: 100%;
+    text-align: center;
 }
 
 .title {
-    position: absolute;
-    top: 8%;
-    width: 100%;
-    text-align: center;
-    color: #fff0ed;
-    font-size: clamp(25px, 5vw, 55px);
-    letter-spacing: 15px;
-    font-weight: 300;
-    text-shadow: 0 0 30px #ff1744;
+    color: #fff0e9;
+    font-size: clamp(25px, 5vw, 58px);
+    letter-spacing: 13px;
+    font-weight: 400;
+    text-shadow: 0 0 30px #a90030;
 }
 
 .subtitle {
-    position: absolute;
-    top: 17%;
-    width: 100%;
-    text-align: center;
-    color: #d9a4a4;
-    letter-spacing: 6px;
+    color: #bd8589;
     font-size: 9px;
+    letter-spacing: 7px;
+    margin-top: 15px;
 }
 
-.bottom {
+.line {
+    width: 65px;
+    height: 1px;
+    background: #9c4651;
+    margin: 22px auto;
+}
+
+.footer {
     position: absolute;
     bottom: 7%;
     width: 100%;
@@ -63,25 +68,39 @@ canvas {
 
 button {
     pointer-events: auto;
-    padding: 14px 38px;
-    border: 1px solid #b74c5e;
-    background: rgba(30,0,10,.4);
-    color: white;
+    background: rgba(70,0,20,.25);
+    border: 1px solid #a44a5d;
+    color: #ffe5e5;
+    padding: 15px 42px;
     letter-spacing: 5px;
+    font-family: Georgia;
     cursor: pointer;
-    transition: .4s;
+    transition: .5s;
 }
 
 button:hover {
-    background: #9e1736;
-    box-shadow: 0 0 35px #ff1744;
+    background: #a00032;
+    box-shadow: 0 0 40px #ff1744;
 }
 
-.credit {
-    color: #805b66;
+.caption {
+    margin-top: 20px;
+    color: #84636b;
     font-size: 9px;
-    letter-spacing: 4px;
-    margin-top: 18px;
+    letter-spacing: 5px;
+}
+
+#loading {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #030105;
+    display: grid;
+    place-items: center;
+    color: #d6a0a0;
+    letter-spacing: 6px;
+    font-size: 12px;
+    transition: opacity 1s;
 }
 
 </style>
@@ -94,27 +113,27 @@ button:hover {
  }
 }
 </script>
-
 </head>
 
 <body>
 
-<div class="overlay">
+<div id="loading">ETERNAL BLOOM</div>
 
-    <div class="title">ETERNAL BLOOM</div>
+<div class="ui">
 
-    <div class="subtitle">
-        BEAUTY BEYOND TIME
+    <div class="header">
+        <div class="title">ETERNAL BLOOM</div>
+        <div class="subtitle">
+            BEAUTY BEYOND TIME
+        </div>
+        <div class="line"></div>
     </div>
 
-    <div class="bottom">
-
-        <button id="replay">REPLAY</button>
-
-        <div class="credit">
-            AN IMMERSIVE DIGITAL EXPERIENCE
+    <div class="footer">
+        <button id="replay">REPLAY EXPERIENCE</button>
+        <div class="caption">
+            A CINEMATIC DIGITAL EXPERIENCE
         </div>
-
     </div>
 
 </div>
@@ -133,39 +152,39 @@ import { UnrealBloomPass }
 from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 
-// =================================
+// ======================================
 // SCENE
-// =================================
+// ======================================
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0x030207);
+scene.background = new THREE.Color(0x030105);
 
 scene.fog = new THREE.FogExp2(
-    0x030207,
-    0.025
+    0x030105,
+    0.027
 );
 
 
-// =================================
+// ======================================
 // CAMERA
-// =================================
+// ======================================
 
 const camera = new THREE.PerspectiveCamera(
-    40,
+    38,
     innerWidth / innerHeight,
     0.1,
     100
 );
 
-camera.position.set(0, 4.1, 10);
+camera.position.set(0, 4.2, 10);
 
-camera.lookAt(0, 1.7, 0);
+camera.lookAt(0, 1.8, 0);
 
 
-// =================================
+// ======================================
 // RENDERER
-// =================================
+// ======================================
 
 const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -186,14 +205,14 @@ renderer.shadowMap.type =
 renderer.toneMapping =
     THREE.ACESFilmicToneMapping;
 
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.15;
 
 document.body.appendChild(renderer.domElement);
 
 
-// =================================
-// BLOOM
-// =================================
+// ======================================
+// POST PROCESSING
+// ======================================
 
 const composer = new EffectComposer(renderer);
 
@@ -203,256 +222,281 @@ composer.addPass(
 
 const bloom = new UnrealBloomPass(
     new THREE.Vector2(innerWidth, innerHeight),
-    1.15,
+    0.85,
     0.65,
-    0.2
+    0.18
 );
 
 composer.addPass(bloom);
 
 
-// =================================
+// ======================================
 // LIGHTING
-// =================================
+// ======================================
 
 scene.add(
-    new THREE.AmbientLight(0x5c2637, 1.2)
+    new THREE.AmbientLight(0x8b5360, 0.45)
 );
 
 const redLight = new THREE.PointLight(
-    0xff123f,
-    150,
-    15
+    0xff123d, 130, 18
 );
 
 redLight.position.set(-2, 4, 2);
-
 scene.add(redLight);
 
-
 const goldLight = new THREE.PointLight(
-    0xffc47b,
-    100,
-    20
+    0xffc17b, 110, 18
 );
 
-goldLight.position.set(3, 5, -2);
-
+goldLight.position.set(3, 5, -3);
 scene.add(goldLight);
 
-
 const backLight = new THREE.PointLight(
-    0xff1744,
-    200,
-    15
+    0xff1744, 170, 15
 );
 
 backLight.position.set(0, 3, -4);
-
 scene.add(backLight);
 
+const frontLight = new THREE.DirectionalLight(
+    0xffc0b9, 1.5
+);
 
-// =================================
-// FLOWER
-// =================================
+frontLight.position.set(2, 5, 5);
+scene.add(frontLight);
+
+
+// ======================================
+// FLOWER GROUP
+// ======================================
 
 const flower = new THREE.Group();
 
 scene.add(flower);
 
 
-// =================================
+// ======================================
 // STEM
-// =================================
+// ======================================
 
 const stemCurve = new THREE.CatmullRomCurve3([
 
     new THREE.Vector3(0, 0, 0),
 
-    new THREE.Vector3(0.04, 0.8, 0),
+    new THREE.Vector3(-0.08, 0.7, 0),
 
-    new THREE.Vector3(-0.05, 1.5, 0),
+    new THREE.Vector3(0.04, 1.4, 0),
 
-    new THREE.Vector3(0, 2.4, 0)
+    new THREE.Vector3(0, 2.45, 0)
 
 ]);
 
-const stemGeometry = new THREE.TubeGeometry(
-    stemCurve,
-    50,
-    0.045,
-    12,
-    false
+const stem = new THREE.Mesh(
+
+    new THREE.TubeGeometry(
+        stemCurve,
+        80,
+        0.045,
+        12,
+        false
+    ),
+
+    new THREE.MeshPhysicalMaterial({
+        color: 0x164328,
+        roughness: 0.4
+    })
+
 );
 
-const stemMaterial = new THREE.MeshStandardMaterial({
-    color: 0x17492b,
-    roughness: 0.45
-});
+stem.castShadow = true;
 
-flower.add(
-    new THREE.Mesh(stemGeometry, stemMaterial)
-);
+flower.add(stem);
 
 
-// =================================
+// ======================================
 // LEAVES
-// =================================
+// ======================================
 
-function createLeaf(angle, height) {
+function makeLeaf(angle, height, size) {
 
-    const geometry = new THREE.SphereGeometry(
-        0.5,
-        32,
-        24
+    const geo = new THREE.SphereGeometry(
+        0.5, 32, 24
     );
 
-    geometry.scale(0.27, 0.055, 0.9);
+    geo.scale(size * 0.45, 0.055, size);
 
-    const material = new THREE.MeshPhysicalMaterial({
-        color: 0x17542b,
-        roughness: 0.35,
-        clearcoat: 0.8
+    const mat = new THREE.MeshPhysicalMaterial({
+        color: 0x175b30,
+        roughness: 0.32,
+        clearcoat: 0.9
     });
 
-    const leaf = new THREE.Mesh(
-        geometry,
-        material
-    );
+    const leaf = new THREE.Mesh(geo, mat);
 
     leaf.position.set(
-        Math.cos(angle) * 0.32,
+        Math.cos(angle) * 0.3,
         height,
-        Math.sin(angle) * 0.32
+        Math.sin(angle) * 0.3
     );
 
     leaf.rotation.y = angle;
-    leaf.rotation.z = -0.5;
+    leaf.rotation.z = -0.45;
 
     flower.add(leaf);
 }
 
-createLeaf(0.8, 0.8);
-createLeaf(3.5, 1.4);
+makeLeaf(0.8, 0.8, 1.3);
+makeLeaf(3.7, 1.35, 1.1);
+makeLeaf(2.2, 0.65, 0.85);
 
 
-// =================================
-// PETAL GEOMETRY
-// =================================
+// ======================================
+// NATURAL PETAL GEOMETRY
+// ======================================
 
-function createPetal() {
+function createPetalGeometry() {
 
     const vertices = [];
     const indices = [];
 
-    const rows = 40;
-    const columns = 24;
+    const rows = 48;
+    const cols = 32;
 
     for (let i = 0; i <= rows; i++) {
 
         const t = i / rows;
 
-        for (let j = 0; j <= columns; j++) {
+        for (let j = 0; j <= cols; j++) {
 
-            const u = (j / columns) * 2 - 1;
+            const u = j / cols * 2 - 1;
+
+            // Rounded organic petal shape
 
             const width =
-                0.48 *
-                Math.pow(Math.sin(Math.PI * t), 0.75);
+                0.42 *
+                Math.pow(
+                    Math.sin(Math.PI * (0.08 + t * 0.82)),
+                    0.65
+                ) *
+                (0.5 + 0.5 * t);
 
             const x = u * width;
 
-            const z = t * 1.55;
+            const z = t * 1.5;
 
-            const y =
+            // Curved surface
+
+            const cup =
                 0.22 * Math.sin(t * Math.PI)
-                + 0.18 * u * u
-                - 0.08 * Math.sin(t * Math.PI * 2);
+                + 0.16 * u * u
+                + 0.05 * Math.sin(u * Math.PI);
+
+            const y = cup;
 
             vertices.push(x, y, z);
+
         }
     }
 
     for (let i = 0; i < rows; i++) {
 
-        for (let j = 0; j < columns; j++) {
+        for (let j = 0; j < cols; j++) {
 
-            const a = i * (columns + 1) + j;
+            const a = i * (cols + 1) + j;
 
-            const b = a + columns + 1;
+            const b = a + cols + 1;
 
-            indices.push(a, a + 1, b);
+            indices.push(a, b, a + 1);
 
-            indices.push(a + 1, b + 1, b);
+            indices.push(b, b + 1, a + 1);
+
         }
     }
 
-    const geometry = new THREE.BufferGeometry();
+    const geo = new THREE.BufferGeometry();
 
-    geometry.setAttribute(
+    geo.setAttribute(
         'position',
-        new THREE.Float32BufferAttribute(vertices, 3)
+        new THREE.Float32BufferAttribute(
+            vertices, 3
+        )
     );
 
-    geometry.setIndex(indices);
+    geo.setIndex(indices);
 
-    geometry.computeVertexNormals();
+    geo.computeVertexNormals();
 
-    return geometry;
+    return geo;
 }
 
 
-// =================================
-// PETAL MATERIAL
-// =================================
+// ======================================
+// PETAL MATERIALS
+// ======================================
 
-const petalMaterial =
-new THREE.MeshPhysicalMaterial({
+const petalMaterials = [
 
-    color: 0xa90030,
+    new THREE.MeshPhysicalMaterial({
+        color: 0x750018,
+        roughness: 0.27,
+        metalness: 0.02,
+        side: THREE.DoubleSide,
+        clearcoat: 1,
+        clearcoatRoughness: 0.2
+    }),
 
-    roughness: 0.24,
+    new THREE.MeshPhysicalMaterial({
+        color: 0xa50029,
+        roughness: 0.24,
+        side: THREE.DoubleSide,
+        clearcoat: 1
+    }),
 
-    metalness: 0.05,
+    new THREE.MeshPhysicalMaterial({
+        color: 0x4d0016,
+        roughness: 0.3,
+        side: THREE.DoubleSide,
+        clearcoat: 0.8
+    })
 
-    side: THREE.DoubleSide,
+];
 
-    clearcoat: 1,
-
-    clearcoatRoughness: 0.12
-
-});
-
-
-// =================================
-// CREATE PETALS
-// =================================
+const petalGeometry = createPetalGeometry();
 
 const petals = [];
 
-const geometry = createPetal();
 
+// ======================================
+// PETAL CREATION
+// ======================================
 
-function addPetal(angle, length, scale, layer) {
+function createPetal(
+    angle,
+    scale,
+    layer,
+    delay
+) {
 
     const pivot = new THREE.Group();
 
-    pivot.position.y = 2.4;
+    pivot.position.y = 2.45;
 
     pivot.rotation.y = angle;
 
     const mesh = new THREE.Mesh(
-        geometry,
-        petalMaterial
+        petalGeometry,
+        petalMaterials[layer]
     );
 
     mesh.scale.set(
         scale,
         scale,
-        length / 1.55
+        scale
     );
 
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
 
     pivot.add(mesh);
 
@@ -462,115 +506,132 @@ function addPetal(angle, length, scale, layer) {
 
         pivot,
 
-        closed: -1.3,
+        closed: -1.30,
 
-        opened: layer === 0 ? -0.10 : -0.20,
+        opened: layer === 0 ? -0.08 :
+                layer === 1 ? -0.22 : -0.38,
 
-        delay: Math.random() * 0.7
+        delay
 
     });
+
 }
 
 
-// OUTER LAYER
+// ======================================
+// OUTER PETALS
+// ======================================
 
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 16; i++) {
 
-    addPetal(
-        i * Math.PI * 2 / 12,
-        1.55,
-        1,
-        0
+    createPetal(
+        i * Math.PI * 2 / 16,
+        1.15,
+        0,
+        i * 0.04
     );
 
 }
 
 
-// MIDDLE LAYER
+// ======================================
+// MIDDLE PETALS
+// ======================================
+
+for (let i = 0; i < 13; i++) {
+
+    createPetal(
+        i * Math.PI * 2 / 13 + 0.18,
+        0.92,
+        1,
+        0.5 + i * 0.04
+    );
+
+}
+
+
+// ======================================
+// INNER PETALS
+// ======================================
 
 for (let i = 0; i < 10; i++) {
 
-    addPetal(
-        i * Math.PI * 2 / 10 + 0.2,
-        1.3,
-        0.85,
-        1
+    createPetal(
+        i * Math.PI * 2 / 10,
+        0.68,
+        2,
+        1.1 + i * 0.04
     );
 
 }
 
 
-// INNER LAYER
-
-for (let i = 0; i < 8; i++) {
-
-    addPetal(
-        i * Math.PI * 2 / 8,
-        1.05,
-        0.7,
-        2
-    );
-
-}
-
-
-// =================================
-// FLOWER CENTER
-// =================================
+// ======================================
+// CENTER
+// ======================================
 
 const center = new THREE.Mesh(
 
     new THREE.SphereGeometry(
-        0.25,
-        32,
-        32
+        0.20, 40, 40
     ),
 
-    new THREE.MeshStandardMaterial({
-
-        color: 0xffbd38,
-
-        emissive: 0xff7200,
-
-        emissiveIntensity: 0.7
-
+    new THREE.MeshPhysicalMaterial({
+        color: 0xe9a52c,
+        emissive: 0x8d3c00,
+        emissiveIntensity: 0.6,
+        roughness: 0.35
     })
 
 );
 
-center.position.y = 2.48;
+center.position.y = 2.55;
 
 flower.add(center);
 
 
-// GOLDEN DETAILS
+// ======================================
+// GOLDEN STAMENS
+// ======================================
 
-for (let i = 0; i < 24; i++) {
+const goldMaterial =
+new THREE.MeshStandardMaterial({
+
+    color: 0xffc34c,
+
+    emissive: 0x9d4b00,
+
+    emissiveIntensity: 0.6
+
+});
+
+for (let i = 0; i < 35; i++) {
 
     const angle = Math.random() * Math.PI * 2;
 
-    const radius = Math.random() * 0.19;
+    const radius = Math.random() * 0.17;
 
     const stamen = new THREE.Mesh(
 
         new THREE.CylinderGeometry(
-            0.008,
+            0.009,
             0.014,
             0.22,
             8
         ),
 
-        new THREE.MeshStandardMaterial({
-            color: 0xffd05b,
-            emissive: 0x8c3c00
-        })
+        goldMaterial
 
     );
 
     stamen.position.set(
+
         Math.cos(angle) * radius,
-        2.62,
+
+        2.68,
+
         Math.sin(angle) * radius
+
     );
 
     flower.add(stamen);
@@ -578,23 +639,18 @@ for (let i = 0; i < 24; i++) {
 }
 
 
-// =================================
-// WATER SHADER
-// =================================
+// ======================================
+// WATER
+// ======================================
 
 const waterGeometry = new THREE.PlaneGeometry(
-    200,
-    200,
-    100,
-    100
+    100, 100, 120, 120
 );
 
 const waterMaterial = new THREE.ShaderMaterial({
 
     uniforms: {
-
         uTime: { value: 0 }
-
     },
 
     vertexShader: `
@@ -603,24 +659,31 @@ const waterMaterial = new THREE.ShaderMaterial({
 
         varying vec2 vUv;
 
+        varying float vWave;
+
         void main() {
 
             vUv = uv;
 
-            vec3 pos = position;
+            vec3 p = position;
 
-            float wave1 =
-                sin(pos.x * 2.0 + uTime * 1.4) * 0.025;
+            float w1 =
+                sin(p.x * 1.5 + uTime * 1.4);
 
-            float wave2 =
-                cos(pos.y * 2.5 + uTime * 1.1) * 0.025;
+            float w2 =
+                cos(p.y * 1.7 + uTime * 1.1);
 
-            pos.z += wave1 + wave2;
+            float w3 =
+                sin((p.x + p.y) * 2.0 + uTime);
+
+            vWave = w1 + w2 + w3;
+
+            p.z += vWave * 0.025;
 
             gl_Position =
                 projectionMatrix *
                 modelViewMatrix *
-                vec4(pos, 1.0);
+                vec4(p, 1.0);
 
         }
 
@@ -632,20 +695,29 @@ const waterMaterial = new THREE.ShaderMaterial({
 
         varying vec2 vUv;
 
+        varying float vWave;
+
         void main() {
 
-            vec3 deep = vec3(0.005,0.012,0.025);
+            vec3 deep =
+                vec3(0.003, 0.009, 0.019);
 
-            vec3 light = vec3(0.12,0.025,0.045);
+            vec3 reflection =
+                vec3(0.16, 0.015, 0.045);
 
-            float wave =
-                sin(vUv.x * 70.0 + uTime) *
-                cos(vUv.y * 50.0 + uTime);
+            float shimmer =
+                sin(vUv.x * 100.0 + uTime * 2.0) *
+                cos(vUv.y * 80.0 - uTime);
+
+            float intensity =
+                0.25 + abs(vWave) * 0.12
+                + abs(shimmer) * 0.08;
 
             vec3 color =
-                mix(deep, light, 0.3 + wave * 0.08);
+                mix(deep, reflection, intensity);
 
-            gl_FragColor = vec4(color, 1.0);
+            gl_FragColor =
+                vec4(color, 1.0);
 
         }
 
@@ -660,30 +732,103 @@ const water = new THREE.Mesh(
 
 water.rotation.x = -Math.PI / 2;
 
-water.position.y = -0.02;
+water.position.y = -0.04;
 
 scene.add(water);
 
 
-// =================================
-// FLOATING PARTICLES
-// =================================
+// ======================================
+// WATER DROPLETS
+// ======================================
 
-const particleCount = 350;
+const droplets = [];
+
+const dropGeometry = new THREE.SphereGeometry(
+    1, 16, 16
+);
+
+const dropMaterial =
+new THREE.MeshPhysicalMaterial({
+
+    color: 0xd9f5ff,
+
+    roughness: 0.04,
+
+    metalness: 0.1,
+
+    transparent: true,
+
+    opacity: 0.85,
+
+    transmission: 0.7,
+
+    thickness: 0.5
+
+});
+
+for (let i = 0; i < 38; i++) {
+
+    const drop = new THREE.Mesh(
+        dropGeometry,
+        dropMaterial
+    );
+
+    const angle = Math.random() * Math.PI * 2;
+
+    const radius = 0.6 + Math.random() * 1.1;
+
+    drop.position.set(
+
+        Math.cos(angle) * radius,
+
+        2.5 + Math.random() * 1.2,
+
+        Math.sin(angle) * radius
+
+    );
+
+    const size = 0.012 + Math.random() * 0.035;
+
+    drop.scale.set(
+        size,
+        size * 1.5,
+        size
+    );
+
+    scene.add(drop);
+
+    droplets.push({
+
+        mesh: drop,
+
+        originalY: drop.position.y,
+
+        phase: Math.random() * 10
+
+    });
+
+}
+
+
+// ======================================
+// FLOATING PARTICLES
+// ======================================
+
+const particleCount = 650;
 
 const particleGeometry = new THREE.BufferGeometry();
 
-const particlePositions = [];
+const positions = [];
 
 for (let i = 0; i < particleCount; i++) {
 
-    particlePositions.push(
+    positions.push(
 
-        (Math.random() - 0.5) * 12,
+        (Math.random() - 0.5) * 18,
 
-        Math.random() * 8,
+        Math.random() * 9,
 
-        (Math.random() - 0.5) * 10
+        (Math.random() - 0.5) * 14
 
     );
 
@@ -694,7 +839,7 @@ particleGeometry.setAttribute(
     'position',
 
     new THREE.Float32BufferAttribute(
-        particlePositions,
+        positions,
         3
     )
 
@@ -702,7 +847,7 @@ particleGeometry.setAttribute(
 
 const particleMaterial = new THREE.PointsMaterial({
 
-    color: 0xff9eaa,
+    color: 0xffa1b1,
 
     size: 0.035,
 
@@ -722,14 +867,13 @@ const particles = new THREE.Points(
 scene.add(particles);
 
 
-// =================================
+// ======================================
 // ANIMATION
-// =================================
+// ======================================
 
 const clock = new THREE.Clock();
 
 let startTime = 0;
-
 
 function animate() {
 
@@ -740,13 +884,13 @@ function animate() {
     const elapsed = time - startTime;
 
 
-    // PETAL OPENING
+    // FLOWER OPENING
 
-    petals.forEach((p) => {
+    petals.forEach(p => {
 
         const progress = THREE.MathUtils.clamp(
 
-            (elapsed - p.delay) / 5,
+            (elapsed - p.delay) / 5.5,
 
             0,
 
@@ -770,40 +914,59 @@ function animate() {
     });
 
 
-    // FLOWER MOVEMENT
+    // NATURAL FLOWER MOVEMENT
 
     flower.rotation.y =
-        Math.sin(time * 0.35) * 0.08;
+        Math.sin(time * 0.32) * 0.06;
+
+    flower.rotation.z =
+        Math.sin(time * 0.45) * 0.015;
 
     flower.position.y =
         Math.sin(time * 0.7) * 0.025;
 
 
-    // PARTICLES
-
-    particles.rotation.y = time * 0.025;
-
-
-    // LIGHT PULSE
-
-    redLight.intensity =
-        145 + Math.sin(time * 1.5) * 20;
-
-
-    // WATER
+    // WATER ANIMATION
 
     waterMaterial.uniforms.uTime.value = time;
 
 
-    // CAMERA
+    // PARTICLES
+
+    particles.rotation.y = time * 0.018;
+
+
+    // WATER DROPLETS
+
+    droplets.forEach(d => {
+
+        d.mesh.position.y =
+            d.originalY +
+            Math.sin(time * 1.2 + d.phase) * 0.035;
+
+        d.mesh.rotation.x += 0.003;
+
+    });
+
+
+    // LIGHT ANIMATION
+
+    redLight.intensity =
+        130 + Math.sin(time * 1.5) * 20;
+
+    goldLight.intensity =
+        100 + Math.sin(time * 0.8) * 12;
+
+
+    // CAMERA CINEMATIC MOVEMENT
 
     camera.position.x =
-        Math.sin(time * 0.18) * 0.25;
+        Math.sin(time * 0.15) * 0.3;
 
     camera.position.y =
-        4.1 + Math.sin(time * 0.3) * 0.08;
+        4.2 + Math.sin(time * 0.25) * 0.08;
 
-    camera.lookAt(0, 1.7, 0);
+    camera.lookAt(0, 1.8, 0);
 
 
     composer.render();
@@ -811,9 +974,9 @@ function animate() {
 }
 
 
-// =================================
+// ======================================
 // REPLAY
-// =================================
+// ======================================
 
 document.getElementById('replay').onclick = () => {
 
@@ -822,9 +985,9 @@ document.getElementById('replay').onclick = () => {
 };
 
 
-// =================================
-// RESIZE
-// =================================
+// ======================================
+// RESPONSIVE
+// ======================================
 
 window.addEventListener('resize', () => {
 
@@ -836,10 +999,26 @@ window.addEventListener('resize', () => {
 
     composer.setSize(innerWidth, innerHeight);
 
+    bloom.resolution.set(innerWidth, innerHeight);
+
 });
 
 
+// ======================================
+// START
+// ======================================
+
 animate();
+
+setTimeout(() => {
+
+    const loading = document.getElementById('loading');
+
+    loading.style.opacity = '0';
+
+    setTimeout(() => loading.remove(), 1000);
+
+}, 1200);
 
 </script>
 
