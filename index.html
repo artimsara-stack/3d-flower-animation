@@ -2,18 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Red Energy Cube</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desert Pyramid 3D</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{
- width:100%;
- height:100%;
- overflow:hidden;
- background:#080207;
-}
+html,body{width:100%;height:100%;overflow:hidden;background:#e6a75c}
 canvas{display:block}
+#title{
+ position:absolute;
+ bottom:25px;
+ width:100%;
+ text-align:center;
+ color:#ffe0a1;
+ font:12px Arial;
+ letter-spacing:8px;
+ text-shadow:0 2px 12px #75401c;
+ pointer-events:none;
+}
 </style>
 
 <script type="importmap">
@@ -26,252 +32,332 @@ canvas{display:block}
 </head>
 
 <body>
+<div id="title">THE GOLDEN DESERT</div>
 
 <script type="module">
 import * as THREE from "three";
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x080207);
-scene.fog=new THREE.FogExp2(0x080207,0.035);
+scene.background=new THREE.Color(0xf2bd7b);
+scene.fog=new THREE.FogExp2(0xe9ae6b,0.009);
 
 const camera=new THREE.PerspectiveCamera(
- 45,innerWidth/innerHeight,0.1,100
+ 45,innerWidth/innerHeight,0.1,300
 );
-camera.position.set(7,6,10);
-camera.lookAt(0,1,0);
+camera.position.set(17,12,24);
+camera.lookAt(0,3,0);
 
-const renderer=new THREE.WebGLRenderer({
- antialias:true,
- alpha:false
-});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.4;
+renderer.toneMappingExposure=1.25;
 document.body.appendChild(renderer.domElement);
 
 // LIGHTING
-scene.add(new THREE.AmbientLight(0x55202b,1.5));
+scene.add(new THREE.HemisphereLight(0xffe4bb,0x9b6136,2));
 
-const redLight=new THREE.PointLight(0xff001e,180,20);
-redLight.position.set(0,5,3);
-scene.add(redLight);
+const sunLight=new THREE.DirectionalLight(0xffd29a,3.2);
+sunLight.position.set(-12,22,10);
+sunLight.castShadow=true;
+sunLight.shadow.mapSize.set(2048,2048);
+sunLight.shadow.camera.left=-35;
+sunLight.shadow.camera.right=35;
+sunLight.shadow.camera.top=35;
+sunLight.shadow.camera.bottom=-35;
+scene.add(sunLight);
 
-const sideLight=new THREE.PointLight(0xff2945,100,15);
-sideLight.position.set(-4,2,-3);
-scene.add(sideLight);
-
-// CUBE GROUP
-const cubeGroup=new THREE.Group();
-cubeGroup.position.y=1.3;
-scene.add(cubeGroup);
-
-// MATERIAL
-const redMaterial=new THREE.MeshPhysicalMaterial({
- color:0x9d0018,
- metalness:0.75,
- roughness:0.19,
- clearcoat:1,
- clearcoatRoughness:0.08,
- emissive:0x3d0008,
- emissiveIntensity:0.65
+// MATERIALS
+const sandMat=new THREE.MeshStandardMaterial({
+ color:0xd9a05d,
+ roughness:1
 });
 
-const darkRed=new THREE.MeshPhysicalMaterial({
- color:0x36000a,
- metalness:0.8,
- roughness:0.22,
- emissive:0x240006,
- emissiveIntensity:0.5
+const pyramidMat=new THREE.MeshStandardMaterial({
+ color:0xc58b4e,
+ roughness:0.95
 });
 
-const edgeMaterial=new THREE.LineBasicMaterial({
- color:0xff2448,
- transparent:true,
- opacity:0.9
+const camelMat=new THREE.MeshStandardMaterial({
+ color:0xa96e3c,
+ roughness:0.95
 });
 
-// BOTTOM OF THE CUBE
-const bottom=new THREE.Mesh(
- new THREE.BoxGeometry(2.8,0.16,2.8),
- darkRed
+const darkMat=new THREE.MeshStandardMaterial({
+ color:0x633a25,
+ roughness:1
+});
+
+// DESERT GROUND
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(300,300,100,100),
+ sandMat
 );
-bottom.position.y=-1.4;
-cubeGroup.add(bottom);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.1;
+ground.receiveShadow=true;
+scene.add(ground);
 
-// FOUR WALLS
-const walls=[];
-
-function createWall(w,h,d,x,y,z,ry=0){
- const wall=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  redMaterial
+// DUNES
+function dune(x,z,sx,sy,sz){
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(1,48,32),
+  sandMat
  );
-
- wall.position.set(x,y,z);
- wall.rotation.y=ry;
-
- cubeGroup.add(wall);
-
- const edges=new THREE.LineSegments(
-  new THREE.EdgesGeometry(wall.geometry),
-  edgeMaterial
- );
- wall.add(edges);
-
- walls.push(wall);
- return wall;
+ mesh.position.set(x,sy*.2,z);
+ mesh.scale.set(sx,sy,sz);
+ mesh.receiveShadow=true;
+ mesh.castShadow=true;
+ scene.add(mesh);
 }
 
-createWall(2.8,2.8,0.14,0,0,1.4);
-createWall(2.8,2.8,0.14,0,0,-1.4);
-createWall(0.14,2.8,2.8,1.4,0,0);
-createWall(0.14,2.8,2.8,-1.4,0,0);
+dune(-20,2,18,3,12);
+dune(20,-15,23,4,13);
+dune(-25,-22,18,3,15);
+dune(23,18,20,3,12);
+dune(0,-35,28,4,15);
 
-// OPENING LID
-const lidPivot=new THREE.Group();
-lidPivot.position.set(-1.4,1.4,-1.4);
-cubeGroup.add(lidPivot);
+// PYRAMID
+function createPyramid(x,z,size){
 
-const lid=new THREE.Mesh(
- new THREE.BoxGeometry(2.8,0.16,2.8),
- redMaterial
-);
+ const h=size*0.85;
+ const geometry=new THREE.BufferGeometry();
 
-lid.position.set(1.4,0,1.4);
-lidPivot.add(lid);
+ const vertices=[
+  -size/2,0,-size/2,
+   size/2,0,-size/2,
+   size/2,0,size/2,
+  -size/2,0,size/2,
+  0,h,0
+ ];
 
-const lidEdges=new THREE.LineSegments(
- new THREE.EdgesGeometry(lid.geometry),
- edgeMaterial
-);
-lid.add(lidEdges);
+ const indices=[
+  0,2,1,
+  0,3,2,
+  0,1,4,
+  1,2,4,
+  2,3,4,
+  3,0,4
+ ];
 
-// INNER RED LIGHT
-const innerLight=new THREE.PointLight(0xff001e,0,7);
-innerLight.position.set(0,0.3,0);
-cubeGroup.add(innerLight);
+ geometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(vertices,3)
+ );
+ geometry.setIndex(indices);
+ geometry.computeVertexNormals();
 
-// GLOWING RINGS INSIDE
-const ringGroup=new THREE.Group();
-ringGroup.position.set(0,-0.9,0);
-cubeGroup.add(ringGroup);
-
-for(let i=0;i<3;i++){
- const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(0.45+i*0.25,0.012,8,100),
-  new THREE.MeshBasicMaterial({
-   color:i===1?0xff3150:0xff001e,
-   transparent:true,
-   opacity:0.8
+ const materials=[
+  new THREE.MeshStandardMaterial({
+   color:0xb97b42,roughness:1,side:THREE.DoubleSide
+  }),
+  new THREE.MeshStandardMaterial({
+   color:0xe0ad6b,roughness:1,side:THREE.DoubleSide
+  }),
+  new THREE.MeshStandardMaterial({
+   color:0xc18a50,roughness:1,side:THREE.DoubleSide
+  }),
+  new THREE.MeshStandardMaterial({
+   color:0xd49a5b,roughness:1,side:THREE.DoubleSide
   })
- );
+ ];
 
- ring.rotation.x=Math.PI/2;
- ringGroup.add(ring);
+ const pyramid=new THREE.Mesh(geometry,materials);
+ pyramid.position.set(x,0,z);
+ pyramid.castShadow=true;
+ pyramid.receiveShadow=true;
+ scene.add(pyramid);
+
+ // Smaller stone details
+ for(let i=0;i<180;i++){
+  const y=Math.random()*h;
+  const fraction=1-y/h;
+  const px=(Math.random()-.5)*size*fraction;
+  const pz=(Math.random()-.5)*size*fraction;
+
+  const stone=new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .12+Math.random()*.18,
+    .08,
+    .12+Math.random()*.18
+   ),
+   materials[Math.floor(Math.random()*4)]
+  );
+
+  stone.position.set(x+px,y,z+pz);
+  stone.rotation.y=Math.random()*Math.PI;
+  scene.add(stone);
+ }
 }
 
-// WATER FLOOR
-const floorGeometry=new THREE.PlaneGeometry(200,200,120,120);
+createPyramid(0,-3,12);
+createPyramid(-12,-13,5.5);
+createPyramid(13,-18,4);
 
-const floorMaterial=new THREE.ShaderMaterial({
- uniforms:{
-  uTime:{value:0}
- },
- vertexShader:`
-  uniform float uTime;
-  varying vec2 vUv;
-  varying float vWave;
+// SUN
+const sun=new THREE.Mesh(
+ new THREE.SphereGeometry(2.3,48,48),
+ new THREE.MeshBasicMaterial({color:0xffe0a0})
+);
+sun.position.set(-20,18,-45);
+scene.add(sun);
 
-  void main(){
-   vUv=uv;
+const sunGlow=new THREE.PointLight(0xffbd71,100,100);
+sunGlow.position.copy(sun.position);
+scene.add(sunGlow);
 
-   vec3 p=position;
+// CAMEL BUILDER
+function ellipsoid(parent,material,x,y,z,sx,sy,sz){
+ const m=new THREE.Mesh(
+  new THREE.SphereGeometry(1,24,20),
+  material
+ );
+ m.position.set(x,y,z);
+ m.scale.set(sx,sy,sz);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
 
-   float a=sin(p.x*1.5+uTime)*0.08;
-   float b=cos(p.y*1.8-uTime*1.2)*0.06;
-   float c=sin((p.x+p.y)*2.0+uTime)*0.035;
+function createCamel(x,z,scale=1){
 
-   p.z+=a+b+c;
-   vWave=a+b+c;
+ const camel=new THREE.Group();
+ camel.position.set(x,0,z);
+ camel.scale.setScalar(scale);
+ scene.add(camel);
 
-   gl_Position=projectionMatrix*
-   modelViewMatrix*vec4(p,1.0);
-  }
- `,
- fragmentShader:`
-  uniform float uTime;
-  varying vec2 vUv;
-  varying float vWave;
+ // BODY
+ ellipsoid(camel,camelMat,0,1.65,0,1.15,.62,.52);
 
-  void main(){
-   float shine=sin(vUv.x*180.0+uTime)*0.5+0.5;
-   shine*=sin(vUv.y*160.0-uTime)*0.5+0.5;
+ // HUMP
+ ellipsoid(camel,camelMat,-.05,2.25,-.05,.48,.67,.42);
 
-   vec3 color=mix(
-    vec3(0.012,0.003,0.012),
-    vec3(0.28,0.012,0.045),
-    pow(shine,7.0)
+ // NECK
+ const neck=ellipsoid(
+  camel,camelMat,.75,2.25,0,.27,.85,.3
+ );
+ neck.rotation.z=-.32;
+
+ // HEAD
+ const head=ellipsoid(
+  camel,camelMat,1.02,3.02,0,.43,.32,.3
+ );
+ head.rotation.z=-.15;
+
+ // MUZZLE
+ ellipsoid(camel,camelMat,1.36,2.88,0,.3,.19,.23);
+
+ // EARS
+ const ear1=ellipsoid(
+  camel,camelMat,.9,3.37,.2,.1,.27,.1
+ );
+ ear1.rotation.z=-.35;
+
+ const ear2=ellipsoid(
+  camel,camelMat,.9,3.37,-.2,.1,.27,.1
+ );
+ ear2.rotation.z=-.35;
+
+ // EYES
+ for(const side of [-1,1]){
+  ellipsoid(
+   camel,darkMat,1.14,3.12,side*.255,.065,.065,.035
+  );
+ }
+
+ // LEGS
+ const legs=[];
+
+ for(const side of [-1,1]){
+  for(const front of [-1,1]){
+
+   const pivot=new THREE.Group();
+
+   pivot.position.set(
+    front===1?.72:-.72,
+    1.35,
+    side*.31
    );
 
-   color+=vec3(0.22,0.015,0.04)*abs(vWave);
+   camel.add(pivot);
 
-   gl_FragColor=vec4(color,1.0);
+   const upper=ellipsoid(
+    pivot,camelMat,0,-.48,0,.16,.55,.15
+   );
+
+   const lowerPivot=new THREE.Group();
+   lowerPivot.position.y=-.85;
+   pivot.add(lowerPivot);
+
+   ellipsoid(
+    lowerPivot,camelMat,0,-.36,0,.12,.4,.12
+   );
+
+   ellipsoid(
+    lowerPivot,darkMat,.08,-.73,0,.22,.12,.17
+   );
+
+   legs.push({
+    pivot,
+    lowerPivot,
+    phase:(front===1?0:Math.PI)+(side===1?0:Math.PI)
+   });
   }
- `,
- side:THREE.DoubleSide
-});
+ }
 
-const floor=new THREE.Mesh(floorGeometry,floorMaterial);
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-0.12;
-scene.add(floor);
+ // TAIL
+ const tail=ellipsoid(
+  camel,camelMat,-1.12,1.55,0,.12,.48,.12
+ );
+ tail.rotation.z=-.3;
 
-// WATER RINGS
-const waterRings=[];
-
-for(let i=0;i<5;i++){
- const ring=new THREE.Mesh(
-  new THREE.RingGeometry(1.8+i*0.45,1.83+i*0.45,100),
-  new THREE.MeshBasicMaterial({
-   color:0xff1739,
-   transparent:true,
-   opacity:0.35,
-   side:THREE.DoubleSide
-  })
+ // SADDLE
+ ellipsoid(
+  camel,
+  new THREE.MeshStandardMaterial({color:0x8d2020}),
+  -.05,2.75,0,.55,.12,.48
  );
 
- ring.rotation.x=-Math.PI/2;
- ring.position.y=-0.08+i*0.002;
- scene.add(ring);
- waterRings.push(ring);
+ return {camel,legs,neck,head,tail};
 }
 
-// FLOATING PARTICLES
-const particles=[];
-const particleGeometry=new THREE.BufferGeometry();
-const particlePositions=new Float32Array(500*3);
+// CARAVAN
+const camels=[];
 
-for(let i=0;i<500;i++){
- particlePositions[i*3]=(Math.random()-.5)*12;
- particlePositions[i*3+1]=Math.random()*8;
- particlePositions[i*3+2]=(Math.random()-.5)*12;
+camels.push(createCamel(-8,5,1.0));
+camels.push(createCamel(-12,7,.85));
+camels.push(createCamel(-16,9,.75));
+camels.push(createCamel(8,8,.9));
+camels.push(createCamel(12,10,.8));
+
+// SAND PARTICLES
+const dustCount=1000;
+const dustPositions=new Float32Array(dustCount*3);
+
+for(let i=0;i<dustCount;i++){
+ dustPositions[i*3]=(Math.random()-.5)*50;
+ dustPositions[i*3+1]=Math.random()*4;
+ dustPositions[i*3+2]=(Math.random()-.5)*50;
 }
 
-particleGeometry.setAttribute(
+const dustGeometry=new THREE.BufferGeometry();
+dustGeometry.setAttribute(
  "position",
- new THREE.BufferAttribute(particlePositions,3)
+ new THREE.BufferAttribute(dustPositions,3)
 );
 
-const particleMaterial=new THREE.PointsMaterial({
- color:0xff304d,
- size:0.035,
- transparent:true,
- opacity:0.8,
- blending:THREE.AdditiveBlending
-});
-
-const dust=new THREE.Points(particleGeometry,particleMaterial);
+const dust=new THREE.Points(
+ dustGeometry,
+ new THREE.PointsMaterial({
+  color:0xffd69b,
+  size:.045,
+  transparent:true,
+  opacity:.55
+ })
+);
 scene.add(dust);
 
 // ANIMATION
@@ -283,59 +369,37 @@ function animate(){
 
  const t=clock.getElapsedTime();
 
- // OPEN AND CLOSE
- const cycle=t%8;
- let open;
+ // Walking camels
+ camels.forEach((c,i)=>{
 
- if(cycle<2){
-  open=0;
- }else if(cycle<3.5){
-  open=(cycle-2)/1.5;
- }else if(cycle<5.5){
-  open=1;
- }else if(cycle<7){
-  open=1-(cycle-5.5)/1.5;
- }else{
-  open=0;
- }
+  const speed=3.2;
+  const phase=t*speed+i*1.5;
 
- // Smooth opening
- open=THREE.MathUtils.clamp(open,0,1);
- open=open*open*(3-2*open);
+  c.legs.forEach(leg=>{
 
- lidPivot.rotation.x=-open*2.05;
+   const a=phase+leg.phase;
 
- // CUBE MOVEMENT
- cubeGroup.rotation.y=t*0.32;
- cubeGroup.rotation.x=Math.sin(t*0.55)*0.10;
- cubeGroup.rotation.z=Math.sin(t*0.4)*0.06;
+   leg.pivot.rotation.x=Math.sin(a)*.38;
+   leg.lowerPivot.rotation.x=
+    Math.max(0,Math.sin(a+1))*-.45;
+  });
 
- cubeGroup.position.y=
-  1.3+Math.sin(t*1.3)*0.15;
+  c.camel.position.x+=Math.sin(t*.4+i)*.0015;
 
- // LIGHT INSIDE
- innerLight.intensity=open*100;
+  c.camel.position.y=
+   Math.abs(Math.sin(phase*2))*.035;
 
- redLight.intensity=150+Math.sin(t*2)*30;
-
- // RINGS
- ringGroup.rotation.y=t*0.8;
- ringGroup.rotation.z=t*0.4;
-
- // WATER
- floorMaterial.uniforms.uTime.value=t;
-
- waterRings.forEach((ring,i)=>{
-  const phase=(t*0.5+i/5)%1;
-  ring.scale.setScalar(0.8+phase*0.7);
-  ring.material.opacity=(1-phase)*0.3;
+  c.head.rotation.z=Math.sin(t*1.8+i)*.04;
+  c.tail.rotation.x=Math.sin(t*3+i)*.25;
  });
 
- dust.rotation.y=t*0.02;
+ dust.position.x=Math.sin(t*.15)*2;
+ dust.position.z=Math.cos(t*.13)*2;
 
- camera.position.x=7+Math.sin(t*0.25)*0.7;
- camera.position.y=6+Math.sin(t*0.3)*0.3;
- camera.lookAt(0,0.9,0);
+ // Slow cinematic camera
+ camera.position.x=17+Math.sin(t*.12)*2;
+ camera.position.y=12+Math.sin(t*.17)*.5;
+ camera.lookAt(0,3,0);
 
  renderer.render(scene,camera);
 }
@@ -348,6 +412,5 @@ window.addEventListener("resize",()=>{
  renderer.setSize(innerWidth,innerHeight);
 });
 </script>
-
 </body>
 </html>
